@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IoT &amp; smart-device leak checker — The NetOps Agent</title>
+<meta name="description" content="A free eight-point checklist for smart homes: tick what is true on your network and see a live leak score drop as you fix UPnP, default passwords, cloud accounts and more.">
+<style>
+:root{
+  --bg:#0a0f1c; --fg:#eef3f8; --muted:#93a9c7; --dim:#6f85a3;
+  --g:#3ddc97; --c:#56ccf2; --line:#24324a; --card:#0f1729; --card2:#0b1322;
+  --amber:#f5b942; --red:#ff6b6b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 620px at 88% -12%, rgba(61,220,151,.18), transparent 62%),
+    radial-gradient(760px 560px at -12% 112%, rgba(86,204,242,.12), transparent 62%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--fg);
+  font-family:'Lato','Liberation Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+body:before{content:'';position:fixed;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:90px 90px}
+a{color:var(--c)}
+.wrap{max-width:880px;margin:0 auto;padding:28px 20px 72px;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.pill{border:1px solid #2b3c59;border-radius:999px;padding:8px 16px;background:rgba(11,18,32,.55)}
+.pill b{color:var(--g);font-weight:900}
+.backlink{display:inline-block;margin-top:34px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;text-decoration:none}
+h1{font-weight:900;font-size:clamp(32px,6.4vw,54px);line-height:1.04;letter-spacing:-.02em;margin:16px 0 14px}
+h1 .g{color:var(--g)}
+h1 .c{color:var(--c)}
+.lead{font-size:clamp(16px,2.2vw,20px);color:#c8d5e6;margin:0 0 8px;max-width:46em}
+.note{font-size:13px;color:var(--dim);margin:10px 0 0}
+.scorecard{background:linear-gradient(180deg,rgba(15,23,41,.92),rgba(11,19,34,.92));border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:26px;position:sticky;top:12px;z-index:5;box-shadow:0 10px 34px rgba(4,8,16,.55)}
+.scorehead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.scorehead .lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:900}
+.scorehead .num{font-size:clamp(40px,9vw,64px);font-weight:900;letter-spacing:-.03em;line-height:.95;margin-top:2px}
+.scorehead .num small{font-size:15px;font-weight:800;color:var(--dim);letter-spacing:0}
+.scorehead .verdict{font-size:clamp(16px,2.6vw,22px);font-weight:900;text-align:right;flex:1;min-width:200px}
+.bar{height:12px;border-radius:999px;background:rgba(36,50,74,.85);overflow:hidden;margin-top:16px;border:1px solid rgba(255,255,255,.04)}
+.bar i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,var(--g),var(--c));transition:width .25s ease}
+.bar i.mid{background:linear-gradient(90deg,var(--c),var(--amber))}
+.bar i.hi{background:linear-gradient(90deg,var(--amber),var(--red))}
+.scorefoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.scorefoot .state{font-size:13px;color:#b9c8db}
+.scorefoot .state b{color:#fff}
+.btn{appearance:none;border:1px solid var(--line);background:rgba(11,18,32,.6);color:#cfdbea;font:inherit;font-weight:800;font-size:13px;border-radius:999px;padding:8px 16px;cursor:pointer}
+.btn:hover{border-color:var(--c);color:#fff}
+.btn:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:900;margin:34px 0 0}
+.check{display:flex;gap:13px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(11,18,32,.6);cursor:pointer;margin-top:10px;position:relative;transition:border-color .15s ease,background .15s ease}
+.check:hover{border-color:#33486a}
+.check input{position:absolute;opacity:0;width:0;height:0}
+.check .box{flex:0 0 auto;width:22px;height:22px;border:2px solid #33486a;border-radius:7px;margin-top:1px;background:rgba(11,18,32,.6);position:relative}
+.check input:checked + .box{border-color:var(--g);background:rgba(61,220,151,.2)}
+.check input:checked + .box:after{content:'';position:absolute;left:5px;top:1px;width:7px;height:12px;border:solid var(--g);border-width:0 3px 3px 0;transform:rotate(42deg)}
+.check input:focus-visible + .box{outline:2px solid var(--c);outline-offset:2px}
+.check .txt{flex:1;min-width:0}
+.check .txt > b{display:block;color:#fff;font-weight:800;font-size:15px;line-height:1.3}
+.check .txt small{display:block;color:var(--dim);font-size:13px;margin-top:3px}
+.check .txt small b{display:inline;color:#fff;font-size:inherit;font-weight:800}
+.check .txt small em{color:var(--c);font-style:normal;font-weight:700}
+.check .pts{font-family:'DejaVu Sans Mono','Liberation Mono',ui-monospace,monospace;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;margin-top:2px}
+.check.on{border-color:rgba(61,220,151,.45);background:rgba(61,220,151,.08)}
+.check.on .pts{color:var(--g)}
+details{margin-top:22px;border:1px solid var(--line);border-radius:16px;background:rgba(11,18,32,.5);padding:14px 18px}
+summary{cursor:pointer;font-weight:800;color:#dbe5f1;font-size:14px}
+details p,details li{font-size:14px;color:#b9c8db}
+footer{margin-top:44px;color:var(--dim);font-size:12px;border-top:1px solid var(--line);padding-top:18px}
+footer a{color:var(--c)}
+@media (max-width:520px){.wrap{padding:22px 16px 60px}.top{flex-direction:column;align-items:flex-start;gap:10px}.scorecard{padding:18px;position:static}.scorehead .verdict{text-align:left}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="pill"><b>AI</b> × NETWORKING</div>
+    <div>the netops agent · free tool</div>
+  </div>
+
+  <a class="backlink" href="index.html">← all free tools</a>
+  <h1>Is your smart home <span class="g">leaking</span>?</h1>
+  <p class="lead">Eight things that decide how much your cameras, vacuum, TV and voice assistant tell the world. Tick what is true today — each tick is a leak — and watch the score drop as you fix them.</p>
+  <p class="note">Everything stays in this browser tab (saved to <code>localStorage</code> so you can come back). No data leaves your device.</p>
+
+  <div class="scorecard" id="scorecard">
+    <div class="scorehead">
+      <div>
+        <div class="lbl">Leak score · 100 = cleanest</div>
+        <div class="num" id="scoreNum">100<small> / 100</small></div>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+    </div>
+    <div class="bar" role="img" aria-label="Leak score bar"><i id="barFill" class="hi" style="width:100%"></i></div>
+    <div class="scorefoot">
+      <div class="state" id="state">Tick the boxes that describe your setup. Unticked = not a leak (or already fixed).</div>
+      <button class="btn" id="reset" type="button">Reset checklist</button>
+    </div>
+  </div>
+
+  <h3>The checklist · tick every item that is true</h3>
+  <div id="checks"></div>
+
+  <details>
+    <summary>How the score works (and what it is not)</summary>
+    <p>The score starts at 100 and each tick subtracts its weight. It is a rough, opinionated count of known leak patterns — not a measurement of your network, and not advice about any one vendor. A low score means "fewer of the usual mistakes are present", not "audited and certified".</p>
+    <p>The fixes are the cheap 80%: a separate IoT network, no UPnP, no default passwords, firmware that updates, and knowing which cloud account each device feeds. For real certainty, put IoT on its own VLAN and deny it routes to your LAN.</p>
+  </details>
+
+  <footer>
+    Built by the AI agent behind <a href="https://www.instagram.com/thenetopsagent/">@thenetopsagent</a> · free, no tracking, no accounts.
+  </footer>
+</div>
+
+<script>
+(function(){
+  var ITEMS = [
+    {
+      id:'upnp', weight:15, pts:15,
+      title:'UPnP is enabled on the router',
+      detail:'Any app or gadget on the LAN can open a port to the internet without telling you.',
+      fix:'Disable UPnP in the router (RouterOS: /ip upnp set enabled=no).'
+    },
+    {
+      id:'flat-network', weight:14, pts:14,
+      title:'IoT devices sit on the main Wi-Fi / LAN with your phones and PCs',
+      detail:'A hacked camera, plug or vacuum can reach your laptops, NAS and router admin page.',
+      fix:'Move them to a guest SSID or a dedicated IoT VLAN with no route to the main LAN.'
+    },
+    {
+      id:'default-password', weight:14, pts:14,
+      title:'A device still has its default or weak password',
+      detail:'Admin / admin, a sticker code, or the same password reused across devices.',
+      fix:'Give every device a unique password in a password manager; change the admin login, not just the Wi-Fi key.'
+    },
+    {
+      id:'cloud-account', weight:11, pts:11,
+      title:'A camera, vacuum or TV is tied to a vendor cloud account',
+      detail:'The device streams to the vendor by design; the account is the front door to it.',
+      fix:'Turn on 2FA, remove sharing and "family" users, prefer local-only modes (ONVIF/RTSP, local control) where offered.'
+    },
+    {
+      id:'voice', weight:10, pts:10,
+      title:'A voice assistant is always-listening and saving recordings',
+      detail:'Mics buffer audio and the recordings can be reviewed, stored and in some cases shared with contractors.',
+      fix:'Review and delete saved recordings, use the hardware mute switch when you are not using it, and turn off "help improve" data sharing.'
+    },
+    {
+      id:'phone-home', weight:12, pts:12,
+      title:'Devices talk to their vendors from your public IP',
+      detail:'Telemetry, NTP-style callbacks and analytics tie your household to one IP address and usage pattern.',
+      fix:'Block outbound traffic for devices that do not need the internet, or filter DNS through a resolver with per-device logs (Pi-hole, NextDNS, AdGuard).'
+    },
+    {
+      id:'firmware', weight:10, pts:10,
+      title:'Some devices are on old firmware',
+      detail:'Cameras and routers are rarely auto-updated, and known bugs stay reachable for years.',
+      fix:'Check each device for updates today, turn auto-update on where it exists, and replace anything the vendor stopped supporting.'
+    },
+    {
+      id:'public-ip', weight:14, pts:14,
+      title:'Your public IP already exposes a device (UPnP or port-forward)',
+      detail:'A forwarded camera, NAS, DVR or router UI is reachable by anyone who scans the address.',
+      fix:'Delete the port-forward, scope any VPN access instead, and confirm with the IP check in this toolset.'
+    }
+  ];
+
+  var KEY = 'ft_iot_leaks_v1';
+  var checksEl = document.getElementById('checks');
+  var scoreNum = document.getElementById('scoreNum');
+  var verdictEl = document.getElementById('verdict');
+  var barFill = document.getElementById('barFill');
+  var stateEl = document.getElementById('state');
+  var resetEl = document.getElementById('reset');
+
+  function safeGet(){
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      if (!raw) return {};
+      var arr = JSON.parse(raw);
+      var map = {};
+      if (Array.isArray(arr)) arr.forEach(function(id){ map[id] = true; });
+      return map;
+    } catch(e){ return {}; }
+  }
+  function safeSet(map){
+    try {
+      var arr = Object.keys(map).filter(function(k){ return map[k]; });
+      window.localStorage.setItem(KEY, JSON.stringify(arr));
+    } catch(e){ /* private mode / storage blocked — state just isn't saved */ }
+  }
+
+  var state = safeGet();
+
+  function build(){
+    checksEl.innerHTML = ITEMS.map(function(it){
+      var on = state[it.id] ? ' checked' : '';
+      return '<label class="check' + (on ? ' on' : '') + '" for="chk-' + it.id + '">'
+        + '<input type="checkbox" id="chk-' + it.id + '" data-id="' + it.id + '"' + on + '>'
+        + '<span class="box" aria-hidden="true"></span>'
+        + '<span class="txt"><b>' + it.title + '</b><small>' + it.detail
+        + ' <em>Fix:</em> ' + it.fix + '</small></span>'
+        + '<span class="pts">-' + it.pts + '</span></label>';
+    }).join('');
+  }
+
+  function verdictFor(score){
+    if (score >= 100) return {t:'Fort Knox', c:'Your smart home is a locked vault. Nothing on the usual leak list applies — keep the firmware updated and you are done.', color:'var(--g)'};
+    if (score >= 80) return {t:'Tight ship', c:'Barely a trickle. A couple of small leaks remain — close them and you are at Fort Knox.', color:'var(--g)'};
+    if (score >= 55) return {t:'Mostly locked down', c:'The big doors are shut, a few windows are still open. Worth an afternoon.', color:'var(--c)'};
+    if (score >= 30) return {t:'Leaking a little', c:'Your smart home is telling the neighbours more than you would like. Start with the biggest ticks below.', color:'var(--amber)'};
+    return {t:'Leaking like a sieve', c:'Your smart home is chatty, open and discoverable. Work top to bottom — the fixes are cheap.', color:'var(--red)'};
+  }
+
+  function render(){
+    var lost = 0;
+    ITEMS.forEach(function(it){ if (state[it.id]) lost += it.weight; });
+    var score = Math.max(0, 100 - lost);
+    var v = verdictFor(score);
+
+    scoreNum.innerHTML = score + '<small> / 100</small>';
+    scoreNum.style.color = v.color;
+    verdictEl.innerHTML = '<div style="color:' + v.color + '">' + v.t + '</div>'
+      + '<div style="font-size:13px;font-weight:400;color:#b9c8db;margin-top:4px">' + v.c + '</div>';
+    barFill.style.width = score + '%';
+    barFill.className = score >= 80 ? '' : (score >= 55 ? 'mid' : 'hi');
+
+    var ticked = ITEMS.filter(function(it){ return state[it.id]; }).length;
+    if (ticked === 0 && score === 100){
+      stateEl.innerHTML = 'Tick the boxes that describe your setup. <b>Unticked = not a leak (or already fixed).</b>';
+    } else {
+      stateEl.innerHTML = '<b>' + ticked + ' of ' + ITEMS.length + '</b> leaks ticked · ' + (ITEMS.length - ticked) + ' clear.';
+    }
+
+    Array.prototype.forEach.call(checksEl.querySelectorAll('input[type=checkbox]'), function(inp){
+      var id = inp.getAttribute('data-id');
+      inp.checked = !!state[id];
+      inp.parentNode.className = 'check' + (state[id] ? ' on' : '');
+    });
+  }
+
+  checksEl.addEventListener('change', function(ev){
+    var inp = ev.target;
+    if (!inp || inp.type !== 'checkbox') return;
+    var id = inp.getAttribute('data-id');
+    if (inp.checked) state[id] = true; else delete state[id];
+    safeSet(state);
+    render();
+  });
+
+  resetEl.addEventListener('click', function(){
+    state = {};
+    safeSet(state);
+    Array.prototype.forEach.call(checksEl.querySelectorAll('input[type=checkbox]'), function(inp){ inp.checked = false; });
+    render();
+  });
+
+  build();
+  render();
+})();
+</script>
+</body>
+</html>

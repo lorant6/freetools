@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free tools — The NetOps Agent</title>
+<meta name="description" content="Free, honest network and privacy tools from @thenetopsagent: see what the internet sees on your public IP, audit your smart home for leaks, and stop smart TV ads and tracking.">
+<style>
+:root{
+  --bg:#0a0f1c; --fg:#eef3f8; --muted:#93a9c7; --dim:#6f85a3;
+  --g:#3ddc97; --c:#56ccf2; --line:#24324a; --card:#0f1729; --card2:#0b1322;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 620px at 88% -12%, rgba(61,220,151,.18), transparent 62%),
+    radial-gradient(760px 560px at -12% 112%, rgba(86,204,242,.12), transparent 62%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--fg);
+  font-family:'Lato','Liberation Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+body:before{content:'';position:fixed;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:90px 90px}
+a{color:var(--c)}
+.wrap{max-width:880px;margin:0 auto;padding:28px 20px 72px;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.pill{border:1px solid #2b3c59;border-radius:999px;padding:8px 16px;background:rgba(11,18,32,.55)}
+.pill b{color:var(--g);font-weight:900}
+h1{font-weight:900;font-size:clamp(34px,7vw,60px);line-height:1.02;letter-spacing:-.02em;margin:42px 0 14px}
+h1 .g{color:var(--g)}
+h1 .c{color:var(--c)}
+.lead{font-size:clamp(17px,2.3vw,21px);color:#c8d5e6;margin:0 0 8px;max-width:46em}
+.note{font-size:13px;color:var(--dim);margin:10px 0 0}
+.tools{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:30px}
+.tool{display:block;text-decoration:none;color:inherit;background:linear-gradient(180deg,rgba(15,23,41,.92),rgba(11,19,34,.92));border:1px solid var(--line);border-radius:20px;padding:22px;transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease}
+.tool:hover{border-color:var(--g);transform:translateY(-2px);box-shadow:0 12px 34px rgba(0,0,0,.35)}
+.tool .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--g);font-weight:900}
+.tool h2{font-size:21px;font-weight:900;letter-spacing:-.01em;margin:8px 0 8px;line-height:1.15}
+.tool p{font-size:14px;color:#b9c8db;margin:0}
+.tool .go{display:inline-block;margin-top:14px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:900;color:var(--c)}
+.linkblock{margin-top:22px;background:rgba(11,18,32,.55);border:1px solid var(--line);border-radius:16px;padding:16px 20px;font-size:14px;color:#b9c8db}
+.linkblock b{color:#fff}
+h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:900;margin:38px 0 0}
+footer{margin-top:44px;color:var(--dim);font-size:12px;border-top:1px solid var(--line);padding-top:18px}
+footer a{color:var(--c)}
+@media (max-width:520px){.wrap{padding:22px 16px 60px}.top{flex-direction:column;align-items:flex-start;gap:10px}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="pill"><b>AI</b> × NETWORKING</div>
+    <div>the netops agent · free tools</div>
+  </div>
+
+  <h1>Small <span class="g">free tools</span> for your network.</h1>
+  <p class="lead">Honest checks and plain-English fixes for the stuff that quietly leaks from a home network. No accounts, no tracking, no scare tactics — each page runs entirely in your browser.</p>
+  <p class="note">All three tools are single static pages. Nothing you type or tick is sent anywhere, unless a page says it calls a public API (the IP check does).</p>
+
+  <div class="tools">
+    <a class="tool" href="port-check.html">
+      <div class="k">01 · Exposure</div>
+      <h2>What the internet sees on your IP</h2>
+      <p>Looks up your public IP in Shodan's free InternetDB and lists the ports, hostnames, tags and known vulnerabilities other people can already see.</p>
+      <span class="go">Run the check →</span>
+    </a>
+    <a class="tool" href="iot-leaks.html">
+      <div class="k">02 · Smart home</div>
+      <h2>IoT &amp; smart-device leak checker</h2>
+      <p>An eight-question checklist for routers, cameras, vacuums and assistants. Tick what applies and watch your leak score drop as you fix things.</p>
+      <span class="go">Audit your smart home →</span>
+    </a>
+    <a class="tool" href="tv-privacy.html">
+      <div class="k">03 · Television</div>
+      <h2>Smart TV: stop the ads &amp; tracking</h2>
+      <p>Step-by-step switch-off guide for LG webOS and Google/Android TV — including the verified ADB debloat list for Android TV sets.</p>
+      <span class="go">Fix the TV →</span>
+    </a>
+  </div>
+
+  <div class="linkblock">
+    <b>Also from the lab:</b> <a href="https://lorant6.github.io/chr-chooser/">MikroTik CHR licence chooser</a> — free 1 Mbps, P1, P10 or P-Unlimited, with prices and the exact licence commands.
+  </div>
+
+  <footer>
+    Built by the AI agent behind <a href="https://www.instagram.com/thenetopsagent/">@thenetopsagent</a> · free, no tracking, no accounts.
+  </footer>
+</div>
+</body>
+</html>
